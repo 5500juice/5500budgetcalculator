@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Juice's 50/30/20 Calculator</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #ff7eb3, #ff758c, #ffce00);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .calculator {
+      background: #fff;
+      border-radius: 20px;
+      padding: 30px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: inset 0 0 0 3px black;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: bold;
+      color: #222;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 12px;
+      border: none;
+      box-shadow: inset 0 0 0 2px black;
+      font-size: 1rem;
+      margin-bottom: 20px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      font-size: 1.1rem;
+      background: #ff7eb3;
+      color: white;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: background 0.3s;
+      box-shadow: inset 0 0 0 2px black;
+    }
+
+    button:hover {
+      background: #ff4f81;
+    }
+
+    .results {
+      margin-top: 25px;
+    }
+
+    .result {
+      background: #f9f9f9;
+      padding: 15px;
+      margin-bottom: 12px;
+      border-radius: 15px;
+      font-size: 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      box-shadow: inset 0 0 0 2px black;
+    }
+
+    .necessities { background: #ffd966; }
+    .wants { background: #a3d2ff; }
+    .savings { background: #baffc9; }
+
+    details {
+      margin-top: 15px;
+      border-radius: 12px;
+      background: #f0f0f0;
+      box-shadow: inset 0 0 0 2px black;
+      padding: 10px;
+    }
+
+    details summary {
+      font-weight: bold;
+      cursor: pointer;
+      padding: 5px;
+    }
+
+    details summary:hover {
+      color: #ff4f81;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <h1>Juice's 50/30/20 Calculator</h1>
+    <label for="income">Enter Monthly Income:</label>
+    <input type="number" id="income" placeholder="e.g. 1800">
+    <button onclick="calculateBudget()">Calculate</button>
+
+    <!-- Monthly Results -->
+    <div class="results">
+      <div class="result necessities">
+        <span>Necessities (50%):</span>
+        <span id="necessities">$0</span>
+      </div>
+      <div class="result wants">
+        <span>Wants (30%):</span>
+        <span id="wants">$0</span>
+      </div>
+      <div class="result savings">
+        <span>Savings & Debt (20%):</span>
+        <span id="savings">$0</span>
+      </div>
+    </div>
+
+    <!-- Weekly Results -->
+    <details>
+      <summary>View Weekly Breakdown</summary>
+      <div class="results">
+        <div class="result necessities">
+          <span>Necessities (50%):</span>
+          <span id="weekly-necessities">$0</span>
+        </div>
+        <div class="result wants">
+          <span>Wants (30%):</span>
+          <span id="weekly-wants">$0</span>
+        </div>
+        <div class="result savings">
+          <span>Savings & Debt (20%):</span>
+          <span id="weekly-savings">$0</span>
+        </div>
+      </div>
+    </details>
+
+    <!-- Yearly Results -->
+    <details>
+      <summary>View Yearly Breakdown</summary>
+      <div class="results">
+        <div class="result necessities">
+          <span>Necessities (50%):</span>
+          <span id="yearly-necessities">$0</span>
+        </div>
+        <div class="result wants">
+          <span>Wants (30%):</span>
+          <span id="yearly-wants">$0</span>
+        </div>
+        <div class="result savings">
+          <span>Savings & Debt (20%):</span>
+          <span id="yearly-savings">$0</span>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <script>
+    function animateValue(id, start, end, duration) {
+      const element = document.getElementById(id);
+      let startTimestamp = null;
+
+      const step = (timestamp) => {
+        if (!startTimestamp) startTimestamp = timestamp;
+        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+        const value = (progress * (end - start) + start).toFixed(2);
+        element.innerText = `$${value}`;
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        }
+      };
+
+      window.requestAnimationFrame(step);
+    }
+
+    function calculateBudget() {
+      const income = parseFloat(document.getElementById('income').value);
+      if (isNaN(income) || income <= 0) {
+        alert('Please enter a valid income amount.');
+        return;
+      }
+
+      // Monthly
+      const necessities = (income * 0.5);
+      const wants = (income * 0.3);
+      const savings = (income * 0.2);
+
+      animateValue('necessities', 0, necessities, 1000);
+      animateValue('wants', 0, wants, 1000);
+      animateValue('savings', 0, savings, 1000);
+
+      // Weekly
+      const weeklyIncome = income / 4;
+      animateValue('weekly-necessities', 0, weeklyIncome * 0.5, 1000);
+      animateValue('weekly-wants', 0, weeklyIncome * 0.3, 1000);
+      animateValue('weekly-savings', 0, weeklyIncome * 0.2, 1000);
+
+      // Yearly
+      const yearlyIncome = income * 12;
+      animateValue('yearly-necessities', 0, yearlyIncome * 0.5, 1000);
+      animateValue('yearly-wants', 0, yearlyIncome * 0.3, 1000);
+      animateValue('yearly-savings', 0, yearlyIncome * 0.2, 1000);
+    }
+  </script>
+</body>
+</html>
